@@ -11,6 +11,6 @@
 from crony.core.parser import CronExpr, describe, parse
 from crony.core.schedule import next_fire, next_fires
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = ["CronExpr", "describe", "next_fire", "next_fires", "parse", "__version__"]

@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from crony.core.parser import CronExpr
 
-_SEARCH_LIMIT_DAYS = 366 * 4  # 最多向后搜索约四年(处理 2 月 30 日这类矛盾表达式)
+_SEARCH_LIMIT_DAYS = 366 * 8  # 覆盖跨 2100 年时最长为 8 年的闰日间隔
 
 
 def _cron_weekday(day) -> int:
     """cron 的星期编号:0 = 周日;Python 的 weekday():0 = 周一。"""
     return (day.weekday() + 1) % 7
+
+
+def _local_time_exists(value: datetime) -> bool:
+    if value.tzinfo is None or value.utcoffset() is None:
+        return True
+    return value.astimezone(timezone.utc).astimezone(value.tzinfo) == value
 
 
 def _day_matches(expr: CronExpr, day) -> bool:
@@ -31,7 +37,7 @@ def next_fire(expr: CronExpr, after: datetime | None = None) -> datetime:
     """``after`` 之后(不含)的第一次触发时间。
 
     :param after: 起算时间;缺省为当前本地时间(秒与微秒被忽略)
-    :raises ValueError: 四年内没有任何匹配(如「2 月 30 日」这类矛盾表达式)
+    :raises ValueError: 八年内没有任何匹配(如「2 月 30 日」这类矛盾表达式)
     """
     base = after or datetime.now()
     candidate = base.replace(second=0, microsecond=0) + timedelta(minutes=1)
@@ -51,7 +57,7 @@ def next_fire(expr: CronExpr, after: datetime | None = None) -> datetime:
         if candidate.hour not in expr.hours:
             candidate = candidate.replace(minute=0) + timedelta(hours=1)
             continue
-        if candidate.minute in expr.minutes:
+        if candidate.minute in expr.minutes and _local_time_exists(candidate):
             return candidate
         candidate += timedelta(minutes=1)
 

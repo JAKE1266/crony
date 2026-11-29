@@ -6,7 +6,7 @@
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-33%20passing-success)
+![Tests](https://img.shields.io/badge/tests-36%20passing-success)
 
 ## ✨ 特性
 
@@ -15,21 +15,22 @@
 - 🗓 **Vixie 标准语义**:「日」与「星期」都受限时取**或**——这是最容易搞错的一
   条规则,本工具严格遵循并有测试锚定
 - 🚀 **快速推进**:跳月 / 跳日 / 跳时,不做逐分钟暴力扫描;
+  支持带时区起算并跳过 DST 不存在时刻,覆盖 2096→2104 闰日间隔;
   「2 月 30 日」这类矛盾表达式在搜索上限后明确报错而不是装死
 - 🗣 **人话解释**:`--explain` 把 `*/5 * * * 1-5` 翻译成
   "每 5 分钟、周一到周五"
 - 📤 **可脚本化**:`--json` 输出字段集合与触发时刻;`--after` 注入起算时间
   (确定性,适合测试与回放)
-- 🧪 **33 个单元测试**;GitHub Actions 三系统 × 三 Python 版本 CI
+- 🧪 **36 个单元测试**;GitHub Actions 三系统 × 三 Python 版本真实 wheel CI
 
 ## 📦 安装
 
 ```bash
-git clone https://github.com/JAKE1266/crony.git
-cd crony
-python -m crony --help          # 克隆即用
+python -m pip install .     # 安装为命令(获得 crony 命令)
+crony --help
 
-pip install .                   # 或安装为命令(获得 crony 命令)
+# 源码运行
+PYTHONPATH=src python -m crony --help
 ```
 
 ## 🚀 快速上手
@@ -79,7 +80,7 @@ crony "表达式" [选项]
 **或**每周五。
 
 **Q: `0 0 30 2 *`(2 月 30 日)会怎样?**
-永远不可能触发。本工具在向后搜索约四年后明确报错,而不是无限等待。
+永远不可能触发。本工具在向后搜索约八年后明确报错,而不是无限等待。
 
 **Q: 支持秒与 @hourly 这类简写吗?**
 不支持。5 字段 + 上述语法是 crontab 文件的事实标准;秒级调度建议用
@@ -92,13 +93,13 @@ crony "表达式" [选项]
 
 ```
 crony/
-├── .github/workflows/ci.yml   # CI:三系统 × Python 3.9-3.13
+├── .github/workflows/ci.yml   # CI:真实 wheel 离线安装,三系统 × Python 3.9/3.11/3.13
 ├── src/crony/
 │   ├── core/
 │   │   ├── parser.py          # 表达式解析、校验、人话描述
 │   │   └── schedule.py        # 跳月/跳日/跳时的触发时间计算
 │   └── cli.py                 # 命令行入口
-├── tests/                     # 33 个单元测试(after 注入,完全确定)
+├── tests/                     # 36 个单元测试与已安装冒烟
 └── pyproject.toml
 ```
 

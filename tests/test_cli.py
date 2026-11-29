@@ -3,6 +3,9 @@
 import contextlib
 import io
 import json
+import os
+import subprocess
+import sys
 import unittest
 
 from crony.cli import main
@@ -68,6 +71,17 @@ class CliTest(unittest.TestCase):
         code, _, err = self.run_cli("0 0 30 2 *")
         self.assertEqual(code, 1)
         self.assertIn("没有任何触发", err)
+
+    def test_help_under_cp1252_strict(self):
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = "cp1252:strict"
+        env["PYTHONUTF8"] = "0"
+        result = subprocess.run(
+            [sys.executable, "-m", "crony", "--help"],
+            env=env, capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("cron 表达式解析", result.stdout)
 
 
 if __name__ == "__main__":

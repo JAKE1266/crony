@@ -1,10 +1,16 @@
 """触发时间计算测试(注入固定 after,保证确定性)。"""
 
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from crony.core.parser import parse
 from crony.core.schedule import next_fire, next_fires
+
+try:
+    _NEW_YORK = ZoneInfo("America/New_York")
+except ZoneInfoNotFoundError:
+    _NEW_YORK = None
 
 # 2026-11-21 是周六;2026-11-23 是周一
 AFTER = datetime(2026, 11, 21, 10, 3)
@@ -39,6 +45,17 @@ class NextFireTest(unittest.TestCase):
     def test_year_rollover(self):
         fire = next_fire(parse("0 0 1 1 *"), after=datetime(2026, 11, 21, 10, 0))
         self.assertEqual(fire, datetime(2027, 1, 1, 0, 0))
+
+    @unittest.skipIf(_NEW_YORK is None, "系统缺少 IANA 时区数据")
+    def test_dst_nonexistent_local_time_is_skipped(self):
+        fire = next_fire(parse("30 2 * * *"),
+                         after=datetime(2024, 3, 10, 1, 59, tzinfo=_NEW_YORK))
+        self.assertEqual(fire, datetime(2024, 3, 11, 2, 30, tzinfo=_NEW_YORK))
+        self.assertEqual(fire.astimezone(timezone.utc).astimezone(_NEW_YORK), fire)
+
+    def test_leap_day_across_non_leap_century(self):
+        fire = next_fire(parse("0 0 29 2 *"), after=datetime(2096, 2, 29, 0, 0))
+        self.assertEqual(fire, datetime(2104, 2, 29, 0, 0))
 
     def test_dom_dow_or_semantics(self):
         # 「13 日 或 周五」:17 日(周二)之后 → 20 日(周五)先到

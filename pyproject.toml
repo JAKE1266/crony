@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crony"
-version = "1.0.0"
+version = "1.0.1"
 description = "crony —— cron 表达式解析与下次执行时间计算的零依赖命令行工具(Vixie 子集,支持 --explain 人话解释)"
 readme = "README.md"
 requires-python = ">=3.9"
